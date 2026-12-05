@@ -25,7 +25,7 @@ const CreateFeed = () => {
   };
 
   return (
-    <form onSubmit={"{criarPublicacao}"}>
+    <form onSubmit={{criarPublicacao}}>
       <h1>Nova publicação</h1>
       <input
         type="text"
