@@ -1,59 +1,43 @@
-import { useState, useEffect } from "react";
-import { salvarProduto, buscarProdutos } from "../database/Database.jsx";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { salvarProduto } from "../database/Database";
 
 function CatalogarProduto() {
   const [nome, setNome] = useState("");
   const [preco, setPreco] = useState("");
-  const [produtos, setProdutos] = useState([]);
 
-  // Carregar produtos salvos no banco
-  useEffect(() => {
-    async function carregarProdutos() {
-      try {
-        const dados = await buscarProdutos();
-        setProdutos(dados);
-      } catch (erro) {
-        console.error("Erro ao carregar produtos:", erro);
-      }
-    }
-
-    carregarProdutos();
-  }, []);
-
-  // Cadastrar produto
   async function cadastrarProduto(e) {
     e.preventDefault();
 
-    if (!nome.trim() || !preco.trim()) {
-      alert("Preencha todos os campos.");
+    if (!nome.trim() || !preco.trim() || Number(preco) <= 0) {
+      alert("Preencha os campos corretamente.");
       return;
     }
 
     try {
-      const novoProduto = {
-        nome,
-        preco
-      };
+      await salvarProduto({
+        nome: nome.trim(),
+        preco: Number(preco)
+      });
 
-      await salvarProduto(novoProduto);
-
-      // Atualizar a lista após salvar
-      const dados = await buscarProdutos();
-      setProdutos(dados);
+      alert("Produto cadastrado com sucesso!");
 
       setNome("");
       setPreco("");
 
-      alert("Produto cadastrado com sucesso!");
     } catch (erro) {
       console.error(erro);
-      alert("Não foi possível cadastrar o produto.");
+      alert("Erro ao cadastrar produto.");
     }
   }
 
   return (
     <main>
       <h1>Cadastrar produto</h1>
+
+      <Link to="/">
+        Ir para a pagina principal
+      </Link>
 
       <form onSubmit={cadastrarProduto}>
         <input
@@ -69,22 +53,15 @@ function CatalogarProduto() {
           placeholder="Preço"
           value={preco}
           onChange={(e) => setPreco(e.target.value)}
+          min="0.01"
+          step="0.01"
           required
         />
 
         <button type="submit">
-          Cadastrar
+          Salvar produto
         </button>
       </form>
-
-      <h2>Produtos cadastrados</h2>
-
-      {produtos.map((produto) => (
-        <div key={produto.id}>
-          <h3>{produto.nome}</h3>
-          <p>Preço: R$ {produto.preco}</p>
-        </div>
-      ))}
     </main>
   );
 }
