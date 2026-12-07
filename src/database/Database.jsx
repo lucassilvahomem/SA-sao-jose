@@ -32,6 +32,18 @@ export const buscarProdutos = async () => {
   return await db.getAll("produtos");
 };
 
+// Editar produto
+export const editarProduto = async (produto) => {
+  const db = await conectarDB();
+  return await db.put("produtos", produto);
+};
+
+// Deletar produto
+export const deletarProduto = async (id) => {
+  const db = await conectarDB();
+  return await db.delete("produtos", id);
+};
+
 // Salvar publicação
 export const salvarFeed = async (titulo, conteudo) => {
   const db = await conectarDB();

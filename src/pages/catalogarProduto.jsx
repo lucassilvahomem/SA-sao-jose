@@ -1,11 +1,28 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { salvarProduto } from "../database/Database";
+import { salvarProduto, buscarProdutos, editarProduto, deletarProduto } from "../database/Database";
 
 function CatalogarProduto() {
   const [nome, setNome] = useState("");
   const [preco, setPreco] = useState("");
+  const [produtos, setProdutos] = useState([]);
+  const [idEditando, setIdEditando] = useState(null);
 
+  // Carregar produtos do banco de dados
+  useEffect(() => {
+    async function carregarProdutos() {
+      try {
+        const dados = await buscarProdutos();
+        setProdutos(dados);
+      } catch (erro) {
+        console.error("Erro ao buscar produtos:", erro);
+      }
+    }
+
+    carregarProdutos();
+  }, []);
+
+  // Cadastrar ou editar produto
   async function cadastrarProduto(e) {
     e.preventDefault();
 
@@ -14,30 +31,111 @@ function CatalogarProduto() {
       return;
     }
 
-    try {
-      await salvarProduto({
-        nome: nome.trim(),
-        preco: Number(preco)
-      });
+    const produto = {
+      nome: nome.trim(),
+      preco: Number(preco)
+    };
 
-      alert("Produto cadastrado com sucesso!");
+    try {
+      if (idEditando !== null) {
+        // Atualizar produto existente
+        await editarProduto({
+          ...produto,
+          id: idEditando
+        });
+
+        setProdutos((anteriores) =>
+          anteriores.map((p) =>
+            p.id === idEditando
+              ? { ...produto, id: idEditando }
+              : p
+          )
+        );
+
+        alert("Produto atualizado com sucesso!");
+
+        setIdEditando(null);
+
+      } else {
+        // Cadastrar novo produto
+        const novoId = await salvarProduto(produto);
+
+        setProdutos((anteriores) => [
+          ...anteriores,
+          { ...produto, id: novoId }
+        ]);
+
+        alert("Produto cadastrado com sucesso!");
+      }
 
       setNome("");
       setPreco("");
 
     } catch (erro) {
       console.error(erro);
-      alert("Erro ao cadastrar produto.");
+      alert("Erro ao salvar produto.");
+    }
+  }
+
+  // Selecionar produto para edição
+  function iniciarEdicao(produto) {
+    setIdEditando(produto.id);
+    setNome(produto.nome);
+    setPreco(String(produto.preco));
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+  }
+
+  // Cancelar edição
+  function cancelarEdicao() {
+    setIdEditando(null);
+    setNome("");
+    setPreco("");
+  }
+
+  // Excluir produto
+  async function excluirProduto(id) {
+    const confirmar = window.confirm(
+      "Deseja realmente excluir este produto?"
+    );
+
+    if (!confirmar) return;
+
+    try {
+      await deletarProduto(id);
+
+      setProdutos((anteriores) =>
+        anteriores.filter((p) => p.id !== id)
+      );
+
+      if (idEditando === id) {
+        cancelarEdicao();
+      }
+
+      alert("Produto excluído com sucesso!");
+
+    } catch (erro) {
+      console.error(erro);
+      alert("Erro ao excluir produto.");
     }
   }
 
   return (
     <main>
-      <h1>Cadastrar produto</h1>
+      <h1>Catalogar produtos</h1>
 
       <Link to="/">
-        Ir para a pagina principal
+        Ir para a página principal
       </Link>
+
+      <h2>
+        {idEditando !== null
+          ? "Editar produto"
+          : "Cadastrar novo produto"}
+      </h2>
 
       <form onSubmit={cadastrarProduto}>
         <input
@@ -59,9 +157,54 @@ function CatalogarProduto() {
         />
 
         <button type="submit">
-          Salvar produto
+          {idEditando !== null
+            ? "Salvar alterações"
+            : "Cadastrar produto"}
         </button>
+
+        {idEditando !== null && (
+          <button
+            type="button"
+            onClick={cancelarEdicao}
+          >
+            Cancelar edição
+          </button>
+        )}
       </form>
+
+      <hr />
+
+      <h2>Gerenciar produtos cadastrados</h2>
+
+      {produtos.length === 0 ? (
+        <p>Nenhum produto cadastrado.</p>
+      ) : (
+        produtos.map((produto) => (
+          <div key={produto.id}>
+            <h3>{produto.nome}</h3>
+
+            <p>
+              Preço: R$ {Number(produto.preco).toFixed(2)}
+            </p>
+
+            <button
+              type="button"
+              onClick={() => iniciarEdicao(produto)}
+            >
+              Editar
+            </button>
+
+            <button
+              type="button"
+              onClick={() => excluirProduto(produto.id)}
+            >
+              Excluir
+            </button>
+
+            <hr />
+          </div>
+        ))
+      )}
     </main>
   );
 }
