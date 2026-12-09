@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { salvarProduto, buscarProdutos, editarProduto, deletarProduto } from "../database/Database";
+import { cadastrarNovoProduto, listarProdutos, atualizarProduto, removerProduto} from "../componentes/produtoService";
+import { buscarImagemProduto } from "../componentes/imageService";
 
 function CatalogarProduto() {
   const [nome, setNome] = useState("");
@@ -8,11 +9,11 @@ function CatalogarProduto() {
   const [produtos, setProdutos] = useState([]);
   const [idEditando, setIdEditando] = useState(null);
 
-  // Carregar produtos do banco de dados
+  // Carregar produtos
   useEffect(() => {
     async function carregarProdutos() {
       try {
-        const dados = await buscarProdutos();
+        const dados = await listarProdutos();
         setProdutos(dados);
       } catch (erro) {
         console.error("Erro ao buscar produtos:", erro);
@@ -31,24 +32,28 @@ function CatalogarProduto() {
       return;
     }
 
-    const produto = {
-      nome: nome.trim(),
-      preco: Number(preco)
-    };
-
     try {
+      // Buscar imagem na API
+      const imagem = await buscarImagemProduto(nome.trim());
+
+      const produto = {
+        nome: nome.trim(),
+        preco: Number(preco),
+        imagem: imagem
+      };
+
       if (idEditando !== null) {
-        // Atualizar produto existente
-        await editarProduto({
+        // Editar produto
+        const produtoAtualizado = {
           ...produto,
           id: idEditando
-        });
+        };
+
+        await atualizarProduto(produtoAtualizado);
 
         setProdutos((anteriores) =>
           anteriores.map((p) =>
-            p.id === idEditando
-              ? { ...produto, id: idEditando }
-              : p
+            p.id === idEditando ? produtoAtualizado : p
           )
         );
 
@@ -57,8 +62,8 @@ function CatalogarProduto() {
         setIdEditando(null);
 
       } else {
-        // Cadastrar novo produto
-        const novoId = await salvarProduto(produto);
+        // Cadastrar produto
+        const novoId = await cadastrarNovoProduto(produto);
 
         setProdutos((anteriores) => [
           ...anteriores,
@@ -72,7 +77,7 @@ function CatalogarProduto() {
       setPreco("");
 
     } catch (erro) {
-      console.error(erro);
+      console.error("Erro ao salvar produto:", erro);
       alert("Erro ao salvar produto.");
     }
   }
@@ -105,7 +110,7 @@ function CatalogarProduto() {
     if (!confirmar) return;
 
     try {
-      await deletarProduto(id);
+      await removerProduto(id);
 
       setProdutos((anteriores) =>
         anteriores.filter((p) => p.id !== id)
@@ -118,7 +123,7 @@ function CatalogarProduto() {
       alert("Produto excluído com sucesso!");
 
     } catch (erro) {
-      console.error(erro);
+      console.error("Erro ao excluir produto:", erro);
       alert("Erro ao excluir produto.");
     }
   }
@@ -172,8 +177,6 @@ function CatalogarProduto() {
         )}
       </form>
 
-      <hr />
-
       <h2>Gerenciar produtos cadastrados</h2>
 
       {produtos.length === 0 ? (
@@ -182,6 +185,16 @@ function CatalogarProduto() {
         produtos.map((produto) => (
           <div key={produto.id}>
             <h3>{produto.nome}</h3>
+
+            <img
+              src={
+                produto.imagem ||
+                "https://placehold.co/400x300?text=Sem+imagem"
+              }
+              alt={produto.nome}
+              width="200"
+              loading="lazy"
+            />
 
             <p>
               Preço: R$ {Number(produto.preco).toFixed(2)}
@@ -201,7 +214,6 @@ function CatalogarProduto() {
               Excluir
             </button>
 
-            <hr />
           </div>
         ))
       )}

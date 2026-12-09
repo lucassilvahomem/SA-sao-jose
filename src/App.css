@@ -1,0 +1,113 @@
+/* Fundo geral */
+body {
+  margin: 0;
+  background-color: #244b78;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+/* Página principal */
+.pagina-principal {
+  min-height: 100vh;
+  padding: 30px;
+  box-sizing: border-box;
+}
+
+/* Títulos */
+.pagina-principal h1,
+.pagina-carrinho h2 {
+  text-align: center;
+}
+
+/* Botões de navegação */
+.botoes-navegacao {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 25px 0;
+}
+
+.botoes-navegacao a {
+  text-decoration: none;
+}
+
+/* Botões gerais */
+button {
+  background-color: #5b9bd5;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+  transition: background-color 0.3s;
+}
+
+button:hover {
+  background-color: #3678b8;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Cartões dos produtos */
+.produto-card {
+  background-color: #315f8f;
+  padding: 20px;
+  margin: 20px 0;
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Imagens */
+.produto-card img {
+  width: 200px;
+  max-width: 100%;
+  height: 160px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+/* Página do carrinho */
+.pagina-carrinho {
+  min-height: 100vh;
+  padding: 30px;
+  box-sizing: border-box;
+}
+
+/* Imagens menores no carrinho */
+.pagina-carrinho .produto-card img {
+  width: 120px;
+  height: 120px;
+}
+
+/* Mensagens */
+.pagina-principal p,
+.pagina-carrinho p {
+  line-height: 1.5;
+}
+
+/* Remover linhas separadoras */
+.produto-card hr {
+  display: none;
+}
+
+/* Responsividade */
+@media (max-width: 600px) {
+  .pagina-principal,
+  .pagina-carrinho {
+    padding: 15px;
+  }
+
+  .botoes-navegacao {
+    gap: 12px;
+  }
+
+  .botoes-navegacao button {
+    padding: 10px;
+    font-size: 13px;
+  }
+}
