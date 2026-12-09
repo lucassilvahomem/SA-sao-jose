@@ -38,18 +38,19 @@ function PaginaP() {
 
   return (
     <main className="pagina-principal">
-      <h1>Nome do site</h1>
+      <h1>Mercado pago</h1>
 
     <div className="botoes-navegacao">
       <Link to="/catalogar">
-       <button type="button">
+       <button type="button" >
         Cadastrar novo produto
        </button>
       </Link>
 
       <Link to="/carrinho">
-       <button type="button">
-       Ir para o carrinho
+       <button type="button" className="botao-carrinho">
+        <img src="carrinho.svg" width="70" height="50" rx="100" fill="#244b78" alt="favicon.svg" />
+        Ir para o carrinho
        </button>
       </Link>
     </div>

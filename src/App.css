@@ -95,6 +95,15 @@ button:disabled {
   display: none;
 }
 
+/* fazer a imagem do carrinho ficar em cima */
+.botao-carrinho {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
 /* Responsividade */
 @media (max-width: 600px) {
   .pagina-principal,
